@@ -18,6 +18,12 @@ import { PSModel } from "./client-core";
 import { Net } from "./client-connection";
 import { PSIcon, PSView } from "./panels";
 
+const SHINY_ONLY_DELTA_SPECIES = new Set([
+	'charizarddeltadark',
+				'gyaradosdeltafire',
+				'mewdeltawater'
+]);
+
 type InnerFocusType = 'pokemon' | 'ability' | 'item' | 'move' | 'stats' | 'details' | 'import';
 type TeamEditorMode = 'form' | 'import';
 
@@ -221,6 +227,9 @@ export class TeamEditorState extends PSModel {
 		if (set.item === this.getDefaultItem(set.species)) set.item = undefined;
 		if (set.name === set.species.split('-')[0]) delete set.name;
 		set.species = species.name;
+		if (SHINY_ONLY_DELTA_SPECIES.has(species.id)) {
+	set.shiny = true;
+}
 		set.ability = this.getDefaultAbility(set);
 		set.item = this.getDefaultItem(species.name) ?? set.item;
 

@@ -43,6 +43,8 @@ console.log("DONE");
 // contribute otherwise-global search rows. DexSearch filters these rows through its active dex.
 const SUPPORTED_TEAMBUILDER_MODS = [
 	'gen3rngless', 'gen3es', 'gen2sw97', 'gen3rs', 'gen3frlg', 'gen3zangouse', 'gen3mega', 'gen3megascap', 'gen4mega',
+
+	'gen3deltaspecies','gen3es', 'gen2sw97', 'gen3rs', 'gen3frlg', 'gen3zangouse', 'gen3mega', 'gen3megascap', 'gen4mega',
 	'gen5bw1', 'gen7letsgo', 'gen8bdsp', 'gen9ssb', 'champions',
 	'gen3colodoubles', 'gen1rbyplus', 'gen3adv200box', 'gen3advplus', 'gen3tradebacks', 'gen3puretradebacks', 'gen3hoennification', 'gen3frlgindigo', 'gen3shadowcolosseum',
 ];
@@ -1565,14 +1567,14 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 	// Client relevant data that should be overridden by past gens and mods
 	const overrideSpeciesKeys = [
 		'abilities', 'baseStats', 'cosmeticFormes', 'gen', 'isNonstandard', 'otherFormes', 'requiredItems', 'types',
-		'unreleasedHidden',
+		'unreleasedHidden', 'spriteid',
 	];
 	const modOnlySpeciesKeys = [
 		'exists', 'name', 'num', 'baseSpecies', 'forme', 'baseForme',
 		'types', 'abilities', 'baseStats', 'heightm', 'weightkg', 'gender', 'color', 'genderRatio', 'eggGroups', 'tags',
 		'otherFormes', 'cosmeticFormes', 'evos', 'prevo', 'evoType', 'evoLevel', 'evoMove', 'evoItem', 'evoCondition',
 		'requiredItems', 'canGigantamax', 'cannotDynamax', 'requiredTeraType', 'battleOnly', 'changesFrom',
-		'gen', 'isNonstandard', 'unreleasedHidden',
+		'gen', 'isNonstandard', 'unreleasedHidden','spriteid',
 	];
 	// Descs omitted (they're all compiled into data/text/*)
 	const overrideMoveKeys = [
@@ -1689,8 +1691,15 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 		const modData = modDex.data;
 		const parentDex = Dex.forGen(modDex.gen);
 
+	const parentTable = BattleTeambuilderTable[`gen${modDex.gen}`];
+
+BattleTeambuilderTable[mod] ??= {
+    ...parentTable,
+    tiers: [...parentTable.tiers],
+};
 		const overrideSpeciesData = {};
 		BattleTeambuilderTable[mod].overrideSpeciesData = overrideSpeciesData;
+		const modOnlySpecies = [];
 		for (const id in modData.Pokedex) {
 			const modEntry = modDex.species.get(id);
 			const parentEntry = parentDex.species.get(id);
@@ -1699,17 +1708,65 @@ process.stdout.write("Building `data/teambuilder-tables.js`... ");
 			// ModdedDex can reconstruct its identity (including Mega forme metadata),
 			// rather than applying a handful of deltas to a nonexistent species.
 			const isModOnly = !parentEntry.exists && modEntry.exists;
+			if (isModOnly && !modEntry.isCosmeticForme) {
+    modOnlySpecies.push(id);
+}
 			const keys = isModOnly ? modOnlySpeciesKeys : overrideSpeciesKeys;
 			for (const key of keys) {
-				if ((isModOnly && modEntry[key] !== undefined) ||
-					JSON.stringify(modEntry[key]) !== JSON.stringify(parentEntry[key])) {
+				const value = key === 'spriteid' && modData.Pokedex[id].spriteid !== undefined ?
+					modData.Pokedex[id].spriteid : modEntry[key];
+				if ((isModOnly && value !== undefined) ||
+					JSON.stringify(value) !== JSON.stringify(parentEntry[key])) {
 					if (!overrideSpeciesData[id]) overrideSpeciesData[id] = {};
-					overrideSpeciesData[id][key] = modEntry[key];
+					overrideSpeciesData[id][key] = value;
 				}
 			}
 		}
 
 		const overrideMoveData = {};
+		// Add mod-only Pokémon to the custom Teambuilder roster.
+if (mod === 'gen3deltaspecies') {
+	const deltaDex = Dex.mod('gen3deltaspecies');
+const deltaLearnsets = deltaDex.data.Learnsets;
+const learnsets = {};
+
+for (const id in deltaLearnsets) {
+	const learnset = deltaLearnsets[id].learnset;
+	if (!learnset) continue;
+
+	learnsets[id] = {};
+	for (const moveid in learnset) {
+		if (deltaDex.moves.get(moveid).gen > 3) continue;
+		learnsets[id][moveid] = '3';
+	}
+}
+
+BattleTeambuilderTable[mod].learnsets = learnsets;
+}
+
+if (mod === 'gen3deltaspecies' && modOnlySpecies.length) {
+	const tiers = BattleTeambuilderTable[mod].tiers;
+	const existingSpecies = new Set(
+        tiers.map(row =>
+            typeof row === 'string' ? row :
+            row[0] === 'pokemon' ? row[1] : ''
+        )
+    );
+
+    const newSpecies = modOnlySpecies
+        .filter(id => !existingSpecies.has(id))
+        .sort();
+
+    if (newSpecies.length) {
+        tiers.push(['header', 'Delta Species']);
+
+        for (const id of newSpecies) {
+            tiers.push(['pokemon', id]);
+        }
+    }
+}
+
+
 		BattleTeambuilderTable[mod].overrideMoveData = overrideMoveData;
 		for (const id in modData.Moves) {
 			const modEntry = modDex.moves.get(id);
