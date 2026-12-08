@@ -1796,6 +1796,22 @@ interface InitScenePos {
 }
 
 export function getPokemonSpriteHTML(sp: SpriteData, style: string) {
+	if (sp.gen3DeltaAura) {
+	const aura = sp.gen3DeltaAura;
+	const staticClass = aura.animated ? '' : ' gen3delta-aura-static';
+	const auraStyle = [
+		style,
+		`--g3d-inner-duration:${aura.innerDuration}ms`,
+		`--g3d-outer-duration:${aura.outerDuration}ms`,
+		`--g3d-inner-delay:${aura.innerDelay}ms`,
+		`--g3d-outer-delay:${aura.outerDelay}ms`,
+	].join(';');
+
+	return `<div class="gen3delta-aura gen3delta-aura-${aura.type}${staticClass}" ` +
+		`data-species="${aura.species}" style="${auraStyle}">` +
+		`<img src="${sp.url!}" class="gen3delta-aura-art${sp.pixelated ? ' pixelated' : ''}" /></div>`;
+}
+
 	if (!sp.gen3MegasCapAura) {
 		const fallback = sp.fallbackUrl ? ` data-fallback-src="${BattleLog.escapeHTML(sp.fallbackUrl)}" ` +
 			`onerror="this.onerror=null;this.src=this.getAttribute('data-fallback-src')"` : '';
@@ -2908,11 +2924,20 @@ export class PokemonSprite extends Sprite {
 		} else if (pokemon.status === 'frz') {
 			status += '<span class="frz">FRZ</span> ';
 		}
+		const baseSpecies = pokemon.getBaseSpecies();
+		const isDelta = baseSpecies.forme === 'Delta' || pokemon.speciesForme.endsWith('-Delta');
+		if (isDelta) {
+			status += '<span class="neutral">δ Delta</span> ';
+		}
 		if (pokemon.terastallized) {
 			status += `<img src="${Dex.resourcePrefix}sprites/types/${encodeURIComponent(pokemon.terastallized)}.png" alt="${pokemon.terastallized}" class="pixelated" /> `;
 		} else if (pokemon.volatiles.typechange?.[1]) {
 			const types = pokemon.volatiles.typechange[1].split('/');
 			for (const type of types) {
+				status += '<img src="' + Dex.resourcePrefix + 'sprites/types/' + encodeURIComponent(type) + '.png" alt="' + type + '" class="pixelated" /> ';
+			}
+		} else if (isDelta) {
+			for (const type of pokemon.getSpecies().types) {
 				status += '<img src="' + Dex.resourcePrefix + 'sprites/types/' + encodeURIComponent(type) + '.png" alt="' + type + '" class="pixelated" /> ';
 			}
 		}

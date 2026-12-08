@@ -740,7 +740,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		'natdex' | 'nfe' | 'ssdlc1' | 'ssdlc1doubles' | 'predlc' | 'predlcdoubles' | 'predlcnatdex' | 'svdlc1' | 'svdlc1doubles' |
 		'svdlc1natdex' | 'stadium' | 'lc' | 'champions' | 'natdexchampions' | 'zangouse' | 'gen4mega' | 'gen3mega' | 'gen3megascap' | 'gen3ubersuu' |
 		'gen3subzu' | 'gen1rbyplus' | 'gen3adv200box' | 'gen3advplus' | 'gen3tradebacks' | 'gen3puretradebacks' | 'gen3hoennification' | 'gen3frlgindigo' |
-		'gen3colodoubles' | 'gen3shadowcolosseum' | 'gen2sw97' | null = null;
+		'gen3colodoubles' | 'gen3shadowcolosseum' | 'gen2sw97' | 'gen3deltaspecies' | null = null;
 	isDoubles = false;
 
 	/**
@@ -843,7 +843,13 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			this.dex = Dex.mod('gen5bw1' as ID);
 		}
 		if (this.dex.gen === 3 && format === 'adves') this.dex = Dex.mod('gen3es' as ID);
+
 		if (this.dex.gen === 3 && format === 'rngless') this.dex = Dex.mod('gen3rngless' as ID);
+
+		if (this.dex.gen === 3 && format === 'deltaspecies') {
+    this.formatType = 'gen3deltaspecies';
+    this.dex = Dex.mod('gen3deltaspecies' as ID);
+}
 		if (this.dex.gen === 3 && format === 'coloonlydoubles') {
 			this.formatType = 'gen3colodoubles';
 			this.dex = Dex.mod('gen3colodoubles' as ID);
@@ -1068,6 +1074,8 @@ abstract class BattleTypedSearch<T extends SearchType> {
 		if (this.formatType === 'gen3hoennification') table = table['gen3hoennification'];
 		if (this.formatType === 'gen3frlgindigo') table = table['gen3frlgindigo'];
 		if (this.formatType === 'gen3puretradebacks') table = table['gen3puretradebacks'];
+		if (this.formatType === 'gen3deltaspecies')  table = table['gen3deltaspecies'];
+
 		if (speciesid in table.learnsets) return speciesid;
 		const species = this.dex.species.get(speciesid);
 		if (!species.exists) return '' as ID;
@@ -1151,6 +1159,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			if (this.formatType === 'gen3hoennification') table = table['gen3hoennification'];
 			if (this.formatType === 'gen3frlgindigo') table = table['gen3frlgindigo'];
 			if (this.formatType === 'gen3puretradebacks') table = table['gen3puretradebacks'];
+			if (this.formatType === 'gen3deltaspecies') table = table['gen3deltaspecies'];
 			let learnset = table.learnsets[learnsetid];
 			const eggMovesOnly = this.eggMovesOnly(learnsetid, speciesid);
 			if (learnset && (moveid in learnset) && (!this.format.startsWith('tradebacks') ? learnset[moveid].includes(genChar) :
@@ -1269,6 +1278,7 @@ abstract class BattleTypedSearch<T extends SearchType> {
 			this.formatType === 'gen3hoennification' ? `gen3hoennification` :
 			this.formatType === 'gen3frlgindigo' ? `gen3frlgindigo` :
 			this.formatType === 'gen3shadowcolosseum' ? `gen3shadowcolosseum` :
+			this.formatType === 'gen3deltaspecies' ? 'gen3deltaspecies' :
 			`gen${gen}`;
 		if (table?.[tableKey]) {
 			table = table[tableKey];
@@ -1467,6 +1477,8 @@ class BattlePokemonSearch extends BattleTypedSearch<'pokemon'> {
 			table = table['gen3frlgindigo'];
 		} else if (this.formatType === 'gen3shadowcolosseum') {
 			table = table['gen3shadowcolosseum'];
+		}else if (this.formatType === 'gen3deltaspecies') {
+    		table = table['gen3deltaspecies'];
 		}
 
 		if (!table.tierSet) {
@@ -2375,6 +2387,7 @@ class BattleMoveSearch extends BattleTypedSearch<'move'> {
 		if (this.formatType === 'gen3puretradebacks') lsetTable = lsetTable['gen3puretradebacks'];
 		if (this.formatType === 'gen3hoennification') lsetTable = lsetTable['gen3hoennification'];
 		if (this.formatType === 'gen3frlgindigo') lsetTable = lsetTable['gen3frlgindigo'];
+		if (this.formatType === 'gen3deltaspecies') lsetTable = lsetTable['gen3deltaspecies'];
 		while (learnsetid) {
 			let learnset = lsetTable.learnsets[learnsetid];
 			if (learnset) {
