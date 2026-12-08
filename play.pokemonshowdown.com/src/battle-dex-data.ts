@@ -90,6 +90,10 @@ export class Format implements FormatData {
 		if (this.gen === 9 && this.isChampions) this.mod = 'champions' as ID;
 		// Keep fork mod routing shared by the editor, battle client, and Showdex.
 		const formatid = id.slice(4);
+		// [Gen 3] Delta Species
+		if (this.gen === 3 && formatid === 'deltaspecies') {
+    		this.mod = 'gen3deltaspecies' as ID;
+		}
 		if (this.gen === 3 && formatid === 'adves') this.mod = 'gen3es' as ID;
 		if (this.gen === 3 && formatid === 'rngless') this.mod = 'gen3rngless' as ID;
 		if (this.gen === 3 && formatid.includes('pss')) {
@@ -1764,7 +1768,7 @@ export class Species implements Effect {
 		this.forme = data.forme || '';
 		const baseId = toID(this.baseSpecies);
 		this.formeid = (baseId === this.id ? '' : '-' + toID(this.forme));
-		this.spriteid = baseId + this.formeid;
+		this.spriteid = data.spriteid || baseId + this.formeid;
 		if (this.spriteid.endsWith('totem')) this.spriteid = this.spriteid.slice(0, -5);
 		if (this.spriteid === 'greninja-bond') this.spriteid = 'greninja';
 		if (this.spriteid === 'rockruff-dusk') this.spriteid = 'rockruff';
