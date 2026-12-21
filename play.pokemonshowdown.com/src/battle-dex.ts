@@ -1041,7 +1041,7 @@ export const Dex = new class implements ModdedDex {
 		}
 		const spriteDex = options.mod ? Dex.mod(toID(options.mod)) : Dex;
 		const species = spriteDex.species.get(typeof pokemon === 'string' ? pokemon : pokemon.id);
-		// Gmax sprites are already extremely large, so we don't need to double.
+		const isDeltaMimikyu = species.id === 'mimikyudelta';		// Gmax sprites are already extremely large, so we don't need to double.
 		if (species.name.endsWith('-Gmax')) isDynamax = false;
 		const gen3MegasCapAura = mechanicsGen === 3 && spriteDex.modid === 'gen3megascap' ?
 			this.getGen3MegasCapAuraData(species) : undefined;
@@ -1051,15 +1051,16 @@ const deltaAuraType: Gen3MegasCapAuraType = primaryDeltaType === 'Bug' ? 'grass'
 	toID(primaryDeltaType) as Gen3MegasCapAuraType;
 
 const gen3DeltaAura =
-	mechanicsGen === 3 && spriteDex.modid === 'gen3deltaspecies' && species.forme === 'Delta' ?
+	mechanicsGen === 3 && spriteDex.modid === 'gen3deltaspecies' && species.forme === 'Delta'  ?
 		this.getGen3MegasCapAuraData(species, deltaAuraType) : undefined;
-		if (gen3MegasCapAura || gen3DeltaAura) {
+		if (gen3MegasCapAura || gen3DeltaAura && !isDeltaMimikyu) {
 			const aura = gen3MegasCapAura || gen3DeltaAura!;
 			const baseSpecies = spriteDex.species.get(species.baseSpecies);
 			const shinyDir = options.shiny ? '-shiny' : '';
 			const spriteDir = `gen3${isFront ? '' : '-back'}${shinyDir}`;
 			const baseScale = options.noScale ? 1 : (isFront ? 2 : 2 / 1.5);
 			const spriteScale = gen3MegasCapAura ? 1.16 : 1;
+
 			return {
 				gen: 3,
 				w: 96 * baseScale * spriteScale,
@@ -1070,6 +1071,7 @@ const gen3DeltaAura =
 				isFrontSprite: isFront,
 				cryurl: `audio/cries/${baseSpecies.id}.mp3`,
 				shiny: options.shiny,
+				gen3DeltaAura: isDeltaMimikyu ? gen3DeltaAura : undefined,
 				...(gen3MegasCapAura ? { gen3MegasCapAura } : {}),
 				...(gen3DeltaAura ? { gen3DeltaAura } : {}),
 			};
@@ -1085,6 +1087,8 @@ const gen3DeltaAura =
 			isFrontSprite: false,
 			cryurl: '',
 			shiny: options.shiny,
+			gen3DeltaAura: isDeltaMimikyu ? gen3DeltaAura : undefined,
+
 		};
 		let name = species.spriteid;
 		let dir;
@@ -1112,11 +1116,13 @@ const gen3DeltaAura =
 		let graphicsGen = mechanicsGen;
 		if (Dex.prefs('nopastgens')) graphicsGen = 6;
 		if (Dex.prefs('bwgfx') && graphicsGen >= 6) graphicsGen = 5;
+		if (isDeltaMimikyu) graphicsGen = 5;
 		spriteData.gen = Math.max(graphicsGen, Math.min(species.gen, 5));
 		const baseDir = ['', 'gen1', 'gen2', 'gen3', 'gen4', 'gen5', '', '', '', ''][spriteData.gen];
 
 		let miscData = null;
 		let speciesid = species.id;
+		if (isDeltaMimikyu) speciesid = toID(species.baseSpecies);
 		if (species.isTotem) speciesid = toID(name);
 		if (window.BattlePokemonSprites) miscData = BattlePokemonSprites[speciesid];
 		if (!miscData && window.BattlePokemonSpritesBW) miscData = BattlePokemonSpritesBW[speciesid];
@@ -1197,8 +1203,7 @@ const gen3DeltaAura =
 		}
 
 		let animatedSprite = false;
-		if (!Dex.prefs('noanim') && !Dex.prefs('nogif') && spriteData.gen >= 5) {
-			const animationArray: [AnyObject, string][] = [];
+		if (!isDeltaMimikyu && !Dex.prefs('noanim') && !Dex.prefs('nogif') && spriteData.gen >= 5) {			const animationArray: [AnyObject, string][] = [];
 			if (baseDir === '' && window.BattlePokemonSprites) {
 				animationArray.push([BattlePokemonSprites[speciesid], '']);
 			}
@@ -1267,7 +1272,11 @@ const gen3DeltaAura =
 			spriteData.h *= 1.5;
 			spriteData.y += -11;
 		}
-
+		if (isDeltaMimikyu && isFront) {
+			spriteData.w *= 1.5;
+			spriteData.h *= 1.5;
+			spriteData.y -= 12;
+		}
 		return spriteData;
 	}
 
@@ -1326,7 +1335,9 @@ const gen3DeltaAura =
 		if (pokemon?.volatiles?.formechange && !pokemon.volatiles.transform) {
 			// @ts-expect-error safe, but too lazy to cast
 			id = toID(pokemon.volatiles.formechange[1]);
+			
 		}
+		
 		// Teambuilder passes sets / bare names, not Species. CAP aura Megas are absent from
 		// BattlePokedex / the icon sheet, so without this they paint the unknown (0) icon.
 		// Species instances already fell back above; re-check after speciesForme/species overwrite.
@@ -1347,8 +1358,11 @@ const gen3DeltaAura =
 
 if (deltaSpecies?.forme === 'Delta' && deltaSpecies.baseSpecies) {
 	id = toID(deltaSpecies.baseSpecies);
+	
 }
-
+if (id === 'mimikyubusteddelta') {
+	id = toID('mimikyu');
+}
 		let num = this.getPokemonIconNum(id, pokemon?.gender === 'F', facingLeft);
 
 		let top = Math.floor(num / 12) * 30;
@@ -1372,7 +1386,20 @@ if (deltaSpecies?.forme === 'Delta' && deltaSpecies.baseSpecies) {
 			}
 		}
 		if (species.exists === false) return { spriteDir: 'sprites/gen5', spriteid: '0', x: 10, y: 5, pixelated: true };
+		
+			if (dex.modid === 'gen3deltaspecies' && species.id === 'mimikyudelta')  {
+				return {
+						spriteid: species.spriteid,
+						spriteDir: 'sprites/gen5',
+						shiny: !!pokemon.shiny,
+						x: 0,
+						y: 0,
+						};
+}
+	
+
 		// The builder stays static: show the borrowed base Gen 3 PNG without the battle-only aura.
+
 		if (dex.modid === 'gen3megascap' && this.gen3MegasCapAuraTypes[species.id]) {
 			const baseSpecies = dex.species.get(species.baseSpecies);
 			return {
@@ -1459,6 +1486,7 @@ if (deltaSpecies?.forme === 'Delta' && deltaSpecies.baseSpecies) {
 		spriteData.pixelated = true;
 		spriteData.x = 10;
 		spriteData.y = 5;
+		
 		return spriteData;
 	}
 
