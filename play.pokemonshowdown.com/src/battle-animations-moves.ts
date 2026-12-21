@@ -5662,6 +5662,9 @@ export const BattleMoveAnims: AnimTable = {
 	scratch: {
 		anim: BattleOtherAnims.slashattack.anim,
 	},
+	rotatingclaws: {
+		anim: BattleOtherAnims.clawattack.anim,
+	},
 	cut: {
 		anim: BattleOtherAnims.slashattack.anim,
 	},
@@ -38361,6 +38364,7 @@ BattleMoveAnims['darkestlariat'] = { anim: BattleMoveAnims['flareblitz'].anim };
 BattleMoveAnims['flameburst'] = { anim: BattleMoveAnims['shelltrap'].anim };
 BattleMoveAnims['searingshot'] = { anim: BattleMoveAnims['shelltrap'].anim };
 BattleMoveAnims['fierydance'] = { anim: BattleMoveAnims['magmastorm'].anim };
+BattleMoveAnims['firedance'] = { anim: BattleMoveAnims['magmastorm'].anim };
 BattleMoveAnims['inferno'] = { anim: BattleMoveAnims['magmastorm'].anim };
 BattleMoveAnims['mysticalfire'] = { anim: BattleMoveAnims['flamethrower'].anim };
 BattleMoveAnims['firepledge'] = { anim: BattleMoveAnims['flamethrower'].anim };
@@ -38407,6 +38411,8 @@ BattleMoveAnims['strugglebug'] = { anim: BattleMoveAnims['bulletseed'].anim };
 BattleMoveAnims['infestation'] = { anim: BattleMoveAnims['bulletseed'].anim };
 
 BattleMoveAnims['nightdaze'] = { anim: BattleMoveAnims['darkpulse'].anim };
+BattleMoveAnims['darkswirl'] = { anim: BattleMoveAnims['darkpulse'].anim };
+
 
 BattleMoveAnims['strengthsap'] = { anim: BattleMoveAnims['leechlife'].anim };
 BattleMoveAnims['hornattack'] = { anim: BattleMoveAnims['megahorn'].anim };
@@ -38448,7 +38454,8 @@ BattleMoveAnims['psychup'] = { anim: BattleMoveAnims['painsplit'].anim };
 BattleMoveAnims['holdhands'] = { anim: BattleMoveAnims['painsplit'].anim };
 BattleMoveAnims['lunardance'] = { anim: BattleMoveAnims['moonlight'].anim };
 
-BattleMoveAnims['brickbreak'] = { anim: BattleMoveAnims['karatechop'].anim };
+BattleMoveAnims['brickbreak'] = { anim: BattleMoveAnims['karatechop'].anim }; 
+BattleMoveAnims['metalcrusher'] = { anim: BattleMoveAnims['heavyslam'].anim };
 BattleMoveAnims['throatchop'] = { anim: BattleMoveAnims['karatechop'].anim };
 BattleMoveAnims['wringout'] = { anim: BattleMoveAnims['forcepalm'].anim };
 BattleMoveAnims['stormthrow'] = { anim: BattleMoveAnims['circlethrow'].anim };
@@ -38705,6 +38712,7 @@ BattleMoveAnims['headlongrush'] = {
 	},
 };
 BattleMoveAnims['hyperdrill'] = { anim: BattleMoveAnims['drillrun'].anim };
+BattleMoveAnims['bigbite'] = { anim: BattleMoveAnims['bugbite'].anim };
 BattleMoveAnims['kowtowcleave'] = { anim: BattleMoveAnims['nightslash'].anim };
 BattleMoveAnims['lastrespects'] = { anim: BattleMoveAnims['memento'].anim };
 BattleMoveAnims['luminacrash'] = { anim: BattleMoveAnims['esperwing'].anim };

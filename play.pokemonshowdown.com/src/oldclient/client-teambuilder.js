@@ -2987,7 +2987,8 @@
 			if (set.happiness === 255) delete set.happiness;
 
 			// shiny
-			var shiny = (this.$chart.find('input[name=shiny]:checked').val() === 'yes');
+			var shinyOnlyDelta = ['charizarddeltadark', 'gyaradosdeltafire', 'mewdeltawater'].includes(this.curTeam.dex.species.get(set.species).id);
+            var shiny = shinyOnlyDelta || (this.$chart.find('input[name=shiny]:checked').val() === 'yes');
 			if (shiny) {
 				set.shiny = true;
 			} else {
@@ -3594,8 +3595,11 @@
 			if (set.gender) delete set.gender;
 			if (species.gender && species.gender !== 'N') set.gender = species.gender;
 			if (set.happiness) delete set.happiness;
-			if (set.shiny) delete set.shiny;
-			if (set.dynamaxLevel) delete set.dynamaxLevel;
+if (['charizarddeltadark', 'gyaradosdeltafire', 'mewdeltawater'].includes(species.id)) {
+	set.shiny = true;
+} else if (set.shiny) {
+	delete set.shiny;
+}			if (set.dynamaxLevel) delete set.dynamaxLevel;
 			if (set.gigantamax) delete set.gigantamax;
 			if (set.teraType) delete set.teraType;
 			if (!(this.curTeam.format.includes('hackmons') || this.curTeam.format.endsWith('bh')) && species.requiredItems.length === 1) {

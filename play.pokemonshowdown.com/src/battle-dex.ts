@@ -448,6 +448,7 @@ export interface SpriteData {
 	cryurl?: string;
 	shiny?: boolean;
 	gen3MegasCapAura?: Gen3MegasCapAuraData;
+	gen3DeltaAura?: Gen3MegasCapAuraData;
 }
 
 export type Gen3MegasCapAuraType = (
@@ -564,9 +565,11 @@ export const Dex = new class implements ModdedDex {
 		kecleonmegay: 'normal',
 	};
 
-	getGen3MegasCapAuraData(species: Species): Gen3MegasCapAuraData | undefined {
-		const type = this.gen3MegasCapAuraTypes[species.id];
-		if (!type) return;
+	getGen3MegasCapAuraData(species: Species,typeOverride?: Gen3MegasCapAuraType): Gen3MegasCapAuraData | undefined {
+	const type = typeOverride || this.gen3MegasCapAuraTypes[species.id];
+	if (!type) return;
+
+	// Keep the rest of the existing method unchanged.
 
 		// FNV-1a gives every species a stable tempo and phase without persistent state.
 		let hash = 0x811c9dc5;
@@ -1038,27 +1041,39 @@ export const Dex = new class implements ModdedDex {
 		}
 		const spriteDex = options.mod ? Dex.mod(toID(options.mod)) : Dex;
 		const species = spriteDex.species.get(typeof pokemon === 'string' ? pokemon : pokemon.id);
-		// Gmax sprites are already extremely large, so we don't need to double.
+		const isDeltaMimikyu = species.id === 'mimikyudelta';		// Gmax sprites are already extremely large, so we don't need to double.
 		if (species.name.endsWith('-Gmax')) isDynamax = false;
 		const gen3MegasCapAura = mechanicsGen === 3 && spriteDex.modid === 'gen3megascap' ?
 			this.getGen3MegasCapAuraData(species) : undefined;
-		if (gen3MegasCapAura) {
+		const primaryDeltaType = species.types[0];
+const deltaAuraType: Gen3MegasCapAuraType = primaryDeltaType === 'Bug' ? 'grass'  :
+	['Fighting', 'Ground', 'Rock'].includes(primaryDeltaType) ? 'ground' :
+	toID(primaryDeltaType) as Gen3MegasCapAuraType;
+
+const gen3DeltaAura =
+	mechanicsGen === 3 && spriteDex.modid === 'gen3deltaspecies' && species.forme === 'Delta'  ?
+		this.getGen3MegasCapAuraData(species, deltaAuraType) : undefined;
+		if (gen3MegasCapAura || gen3DeltaAura && !isDeltaMimikyu) {
+			const aura = gen3MegasCapAura || gen3DeltaAura!;
 			const baseSpecies = spriteDex.species.get(species.baseSpecies);
 			const shinyDir = options.shiny ? '-shiny' : '';
 			const spriteDir = `gen3${isFront ? '' : '-back'}${shinyDir}`;
 			const baseScale = options.noScale ? 1 : (isFront ? 2 : 2 / 1.5);
-			const megaScale = 1.16;
+			const spriteScale = gen3MegasCapAura ? 1.16 : 1;
+
 			return {
 				gen: 3,
-				w: 96 * baseScale * megaScale,
-				h: 96 * baseScale * megaScale,
-				y: options.noScale ? 0 : (isFront ? -16 : -11) * megaScale,
+				w: 96 * baseScale * spriteScale,
+				h: 96 * baseScale * spriteScale,
+				y: options.noScale ? 0 : (isFront ? -16 : -11) * spriteScale,
 				url: `${Dex.resourcePrefix}sprites/${spriteDir}/${baseSpecies.spriteid}.png`,
 				pixelated: true,
 				isFrontSprite: isFront,
 				cryurl: `audio/cries/${baseSpecies.id}.mp3`,
 				shiny: options.shiny,
-				gen3MegasCapAura,
+				gen3DeltaAura: isDeltaMimikyu ? gen3DeltaAura : undefined,
+				...(gen3MegasCapAura ? { gen3MegasCapAura } : {}),
+				...(gen3DeltaAura ? { gen3DeltaAura } : {}),
 			};
 		}
 		let spriteData = {
@@ -1072,6 +1087,8 @@ export const Dex = new class implements ModdedDex {
 			isFrontSprite: false,
 			cryurl: '',
 			shiny: options.shiny,
+			gen3DeltaAura: isDeltaMimikyu ? gen3DeltaAura : undefined,
+
 		};
 		let name = species.spriteid;
 		let dir;
@@ -1099,11 +1116,13 @@ export const Dex = new class implements ModdedDex {
 		let graphicsGen = mechanicsGen;
 		if (Dex.prefs('nopastgens')) graphicsGen = 6;
 		if (Dex.prefs('bwgfx') && graphicsGen >= 6) graphicsGen = 5;
+		if (isDeltaMimikyu) graphicsGen = 5;
 		spriteData.gen = Math.max(graphicsGen, Math.min(species.gen, 5));
 		const baseDir = ['', 'gen1', 'gen2', 'gen3', 'gen4', 'gen5', '', '', '', ''][spriteData.gen];
 
 		let miscData = null;
 		let speciesid = species.id;
+		if (isDeltaMimikyu) speciesid = toID(species.baseSpecies);
 		if (species.isTotem) speciesid = toID(name);
 		if (window.BattlePokemonSprites) miscData = BattlePokemonSprites[speciesid];
 		if (!miscData && window.BattlePokemonSpritesBW) miscData = BattlePokemonSpritesBW[speciesid];
@@ -1184,8 +1203,7 @@ export const Dex = new class implements ModdedDex {
 		}
 
 		let animatedSprite = false;
-		if (!Dex.prefs('noanim') && !Dex.prefs('nogif') && spriteData.gen >= 5) {
-			const animationArray: [AnyObject, string][] = [];
+		if (!isDeltaMimikyu && !Dex.prefs('noanim') && !Dex.prefs('nogif') && spriteData.gen >= 5) {			const animationArray: [AnyObject, string][] = [];
 			if (baseDir === '' && window.BattlePokemonSprites) {
 				animationArray.push([BattlePokemonSprites[speciesid], '']);
 			}
@@ -1254,7 +1272,11 @@ export const Dex = new class implements ModdedDex {
 			spriteData.h *= 1.5;
 			spriteData.y += -11;
 		}
-
+		if (isDeltaMimikyu && isFront) {
+			spriteData.w *= 1.5;
+			spriteData.h *= 1.5;
+			spriteData.y -= 12;
+		}
 		return spriteData;
 	}
 
@@ -1313,7 +1335,9 @@ export const Dex = new class implements ModdedDex {
 		if (pokemon?.volatiles?.formechange && !pokemon.volatiles.transform) {
 			// @ts-expect-error safe, but too lazy to cast
 			id = toID(pokemon.volatiles.formechange[1]);
+			
 		}
+		
 		// Teambuilder passes sets / bare names, not Species. CAP aura Megas are absent from
 		// BattlePokedex / the icon sheet, so without this they paint the unknown (0) icon.
 		// Species instances already fell back above; re-check after speciesForme/species overwrite.
@@ -1328,6 +1352,17 @@ export const Dex = new class implements ModdedDex {
 				id = toID(auraSpecies.baseSpecies);
 			}
 		}
+		// Delta formes use the base species icon
+			const deltaSpecies =
+	window.BattleTeambuilderTable?.gen3deltaspecies?.overrideSpeciesData?.[id];
+
+if (deltaSpecies?.forme === 'Delta' && deltaSpecies.baseSpecies) {
+	id = toID(deltaSpecies.baseSpecies);
+	
+}
+if (id === 'mimikyubusteddelta') {
+	id = toID('mimikyu');
+}
 		let num = this.getPokemonIconNum(id, pokemon?.gender === 'F', facingLeft);
 
 		let top = Math.floor(num / 12) * 30;
@@ -1351,7 +1386,20 @@ export const Dex = new class implements ModdedDex {
 			}
 		}
 		if (species.exists === false) return { spriteDir: 'sprites/gen5', spriteid: '0', x: 10, y: 5, pixelated: true };
+		
+			if (dex.modid === 'gen3deltaspecies' && species.id === 'mimikyudelta')  {
+				return {
+						spriteid: species.spriteid,
+						spriteDir: 'sprites/gen5',
+						shiny: !!pokemon.shiny,
+						x: 0,
+						y: 0,
+						};
+}
+	
+
 		// The builder stays static: show the borrowed base Gen 3 PNG without the battle-only aura.
+
 		if (dex.modid === 'gen3megascap' && this.gen3MegasCapAuraTypes[species.id]) {
 			const baseSpecies = dex.species.get(species.baseSpecies);
 			return {
@@ -1438,6 +1486,7 @@ export const Dex = new class implements ModdedDex {
 		spriteData.pixelated = true;
 		spriteData.x = 10;
 		spriteData.y = 5;
+		
 		return spriteData;
 	}
 

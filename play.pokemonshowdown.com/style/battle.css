@@ -777,6 +777,12 @@ License: GPLv2
 	--g3mc-outer-color: #b7aa9b;
 	--g3mc-outer-alpha: rgba(183, 170, 155, 0.40);
 }
+.gen3megascap-aura-fire {
+	--g3mc-inner-color: #ed6b35;
+	--g3mc-inner-alpha: rgba(237, 107, 53, 0.64);
+	--g3mc-outer-color: #b78975;
+	--g3mc-outer-alpha: rgba(183, 137, 117, 0.40);
+}
 .gen3megascap-aura-dragon {
 	--g3mc-inner-color: #6b63e8;
 	--g3mc-inner-alpha: rgba(107, 99, 232, 0.64);
@@ -842,6 +848,72 @@ License: GPLv2
 	--g3mc-inner-alpha: rgba(242, 207, 54, 0.64);
 	--g3mc-outer-color: #c1ae65;
 	--g3mc-outer-alpha: rgba(193, 174, 101, 0.40);
+}
+
+.gen3delta-aura {
+	--g3d-inner: rgba(143, 91, 215, 0.75);
+	--g3d-outer: rgba(140, 123, 170, 0.50);
+	display: block;
+	isolation: isolate;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.gen3delta-aura-art {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	filter:
+		drop-shadow(0 0 1px rgba(248, 244, 232, 0.94))
+		drop-shadow(0 1px 1px rgba(17, 21, 28, 0.68))
+		drop-shadow(0 0 4px var(--g3d-inner))
+		drop-shadow(0 0 8px var(--g3d-outer));
+}
+
+.gen3delta-aura:not(.gen3delta-aura-static) .gen3delta-aura-art {
+	animation: gen3delta-aura-pulse var(--g3d-inner-duration) ease-in-out var(--g3d-inner-delay) infinite;
+}
+
+.gen3delta-aura-water { --g3d-inner: rgba(63, 159, 234, 0.75); --g3d-outer: rgba(102, 142, 173, 0.50); }
+.gen3delta-aura-fire { --g3d-inner: rgba(237, 107, 53, 0.75); --g3d-outer: rgba(183, 137, 117, 0.50); }
+.gen3delta-aura-grass,
+.gen3delta-aura-bug { --g3d-inner: rgba(114, 198, 83, 0.75); --g3d-outer: rgba(130, 159, 114, 0.50); }
+.gen3delta-aura-ground,
+.gen3delta-aura-fighting,
+.gen3delta-aura-rock { --g3d-inner: rgba(216, 163, 74, 0.75); --g3d-outer: rgba(170, 141, 103, 0.50); }
+.gen3delta-aura-electric { --g3d-inner: rgba(242, 207, 54, 0.75); --g3d-outer: rgba(193, 174, 101, 0.50); }
+.gen3delta-aura-ice { --g3d-inner: rgba(99, 227, 237, 0.75); --g3d-outer: rgba(131, 186, 192, 0.50); }
+.gen3delta-aura-poison { --g3d-inner: rgba(166, 91, 212, 0.75); --g3d-outer: rgba(143, 112, 164, 0.50); }
+.gen3delta-aura-psychic { --g3d-inner: rgba(236, 79, 155, 0.75); --g3d-outer: rgba(184, 124, 158, 0.50); }
+.gen3delta-aura-flying { --g3d-inner: rgba(139, 157, 234, 0.75); --g3d-outer: rgba(129, 141, 170, 0.50); }
+.gen3delta-aura-steel { --g3d-inner: rgba(170, 183, 196, 0.75); --g3d-outer: rgba(146, 156, 165, 0.50); }
+.gen3delta-aura-ghost { --g3d-inner: rgba(138, 111, 196, 0.75); --g3d-outer: rgba(116, 106, 148, 0.50); }
+.gen3delta-aura-dragon { --g3d-inner: rgba(107, 99, 232, 0.75); --g3d-outer: rgba(119, 118, 173, 0.50); }
+.gen3delta-aura-dark { --g3d-inner: rgba(118, 87, 138, 0.75); --g3d-outer: rgba(104, 96, 110, 0.50); }
+.gen3delta-aura-normal { --g3d-inner: rgba(224, 178, 122, 0.75); --g3d-outer: rgba(183, 170, 155, 0.50); }
+
+@keyframes gen3delta-aura-pulse {
+	0%, 100% {
+		filter:
+			drop-shadow(0 0 1px rgba(248, 244, 232, 0.94))
+			drop-shadow(0 1px 1px rgba(17, 21, 28, 0.68))
+			drop-shadow(0 0 3px var(--g3d-inner))
+			drop-shadow(0 0 6px var(--g3d-outer));
+	}
+	50% {
+		filter:
+			drop-shadow(0 0 1px rgba(248, 244, 232, 0.94))
+			drop-shadow(0 1px 1px rgba(17, 21, 28, 0.68))
+			drop-shadow(0 0 6px var(--g3d-inner))
+			drop-shadow(0 0 10px var(--g3d-outer));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gen3delta-aura-art {
+		animation: none !important;
+	}
 }
 
 @keyframes gen3megascap-fallback-inner {
